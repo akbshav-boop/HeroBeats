@@ -1,0 +1,2992 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>HeroBeats — Superhero Music Studio</title>
+<style>
+  :root {
+    --bg-primary: #06080d;
+    --bg-secondary: #0f1522;
+    --bg-card: rgba(16, 22, 36, 0.88);
+    --bg-glass: rgba(9, 13, 22, 0.92);
+    --accent: #f5c518;
+    --accent-2: #475569;
+    --accent-glow: rgba(245, 197, 24, 0.36);
+    --text-main: #f8fafc;
+    --text-muted: #94a3b8;
+    --border: rgba(255, 255, 255, 0.11);
+    --atmosphere:
+      radial-gradient(ellipse 46% 38% at 78% 14%, rgba(245, 197, 24, 0.22), transparent 72%),
+      radial-gradient(circle at 18% 82%, rgba(51, 65, 85, 0.35), transparent 52%);
+  }
+
+  body[data-theme="batman"] {
+    --bg-primary: #050609;
+    --bg-secondary: #0e131e;
+    --bg-card: rgba(14, 19, 30, 0.9);
+    --bg-glass: rgba(7, 10, 17, 0.94);
+    --accent: #f5c518;
+    --accent-2: #3b82f6;
+    --accent-glow: rgba(245, 197, 24, 0.42);
+    --atmosphere:
+      radial-gradient(ellipse 46% 38% at 78% 14%, rgba(245, 197, 24, 0.22), transparent 72%),
+      radial-gradient(circle at 18% 82%, rgba(30, 58, 138, 0.42), transparent 52%);
+  }
+
+  body[data-theme="spiderman"] {
+    --bg-primary: #09060b;
+    --bg-secondary: #180d1f;
+    --bg-card: rgba(25, 14, 32, 0.9);
+    --bg-glass: rgba(13, 8, 18, 0.94);
+    --accent: #ef4444;
+    --accent-2: #2563eb;
+    --accent-glow: rgba(239, 68, 68, 0.42);
+    --atmosphere:
+      radial-gradient(ellipse 46% 38% at 78% 14%, rgba(239, 68, 68, 0.24), transparent 72%),
+      radial-gradient(circle at 18% 82%, rgba(37, 99, 235, 0.35), transparent 52%);
+  }
+
+  body[data-theme="hulk"] {
+    --bg-primary: #050b07;
+    --bg-secondary: #0c1d13;
+    --bg-card: rgba(12, 29, 19, 0.9);
+    --bg-glass: rgba(6, 15, 10, 0.94);
+    --accent: #22c55e;
+    --accent-2: #9333ea;
+    --accent-glow: rgba(34, 197, 94, 0.42);
+    --atmosphere:
+      radial-gradient(ellipse 46% 38% at 78% 14%, rgba(34, 197, 94, 0.24), transparent 72%),
+      radial-gradient(circle at 18% 82%, rgba(147, 51, 234, 0.3), transparent 52%);
+  }
+
+  body[data-theme="thor"] {
+    --bg-primary: #060911;
+    --bg-secondary: #0e182b;
+    --bg-card: rgba(14, 24, 43, 0.9);
+    --bg-glass: rgba(8, 13, 24, 0.94);
+    --accent: #38bdf8;
+    --accent-2: #dc2626;
+    --accent-glow: rgba(56, 189, 248, 0.44);
+    --atmosphere:
+      radial-gradient(ellipse 46% 38% at 78% 14%, rgba(56, 189, 248, 0.25), transparent 72%),
+      radial-gradient(circle at 18% 82%, rgba(220, 38, 38, 0.26), transparent 52%);
+  }
+
+  body[data-theme="captain"] {
+    --bg-primary: #060913;
+    --bg-secondary: #0e1933;
+    --bg-card: rgba(14, 25, 51, 0.9);
+    --bg-glass: rgba(8, 14, 28, 0.94);
+    --accent: #3b82f6;
+    --accent-2: #ef4444;
+    --accent-glow: rgba(59, 130, 246, 0.44);
+    --atmosphere:
+      radial-gradient(ellipse 46% 38% at 78% 14%, rgba(59, 130, 246, 0.25), transparent 72%),
+      radial-gradient(circle at 18% 82%, rgba(239, 68, 68, 0.28), transparent 52%);
+  }
+
+  body[data-theme="ironman"] {
+    --bg-primary: #0d0607;
+    --bg-secondary: #220d10;
+    --bg-card: rgba(34, 13, 16, 0.9);
+    --bg-glass: rgba(18, 7, 9, 0.94);
+    --accent: #f97316;
+    --accent-2: #22d3ee;
+    --accent-glow: rgba(249, 115, 22, 0.44);
+    --atmosphere:
+      radial-gradient(ellipse 46% 38% at 78% 14%, rgba(249, 115, 22, 0.25), transparent 72%),
+      radial-gradient(circle at 18% 82%, rgba(34, 211, 238, 0.24), transparent 52%);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html, body {
+    min-height: 100%;
+    background: var(--bg-primary);
+    color: var(--text-main);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    overflow-x: hidden;
+  }
+
+  body {
+    background-image: var(--atmosphere), linear-gradient(180deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+    background-attachment: fixed;
+    padding-bottom: 122px;
+    transition: background-color 0.35s ease, color 0.25s ease;
+  }
+
+  .app-shell {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 18px 20px 32px;
+    position: relative;
+    z-index: 2;
+  }
+
+  /* Top Bar */
+  .topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 18px;
+    border-radius: 22px;
+    background: var(--bg-glass);
+    border: 1px solid var(--border);
+    backdrop-filter: blur(18px);
+    box-shadow: 0 18px 45px rgba(0, 0, 0, 0.45);
+    margin-bottom: 16px;
+  }
+
+  .brand-box {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-shrink: 0;
+  }
+
+  .brand-emblem {
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    display: grid;
+    place-items: center;
+    color: #07090f;
+    box-shadow: 0 0 22px var(--accent-glow);
+    flex-shrink: 0;
+  }
+
+  .brand-title {
+    font-size: 20px;
+    font-weight: 900;
+    letter-spacing: -0.02em;
+    line-height: 1.05;
+  }
+
+  .brand-title span {
+    color: var(--accent);
+  }
+
+  .brand-sub {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-weight: 600;
+    margin-top: 2px;
+  }
+
+  /* 6-Hero Panoramic Squad Lineup Badge */
+  .squad-lineup {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.08);
+    flex: 1 1 250px;
+    min-width: 220px;
+    max-width: 430px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .squad-lineup::-webkit-scrollbar {
+    display: none;
+  }
+
+  .squad-member {
+    position: relative;
+    width: 46px;
+    height: 44px;
+    border-radius: 13px;
+    border: 1px solid transparent;
+    background: rgba(255, 255, 255, 0.03);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    flex: 0 0 auto;
+    transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .squad-member:hover {
+    transform: translateY(-2px) scale(1.06);
+    background: rgba(255, 255, 255, 0.09);
+  }
+
+  .squad-member.active {
+    border-color: var(--accent);
+    background: rgba(255, 255, 255, 0.12);
+    box-shadow: 0 0 16px var(--accent-glow);
+  }
+
+  .search-form {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1.3 1 240px;
+    min-width: 210px;
+  }
+
+  .search-input {
+    flex: 1;
+    height: 42px;
+    padding: 0 16px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--text-main);
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .search-input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-glow);
+  }
+
+  .btn-primary {
+    height: 42px;
+    padding: 0 20px;
+    border-radius: 999px;
+    border: none;
+    background: var(--accent);
+    color: #07090f;
+    font-weight: 800;
+    font-size: 13px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: transform 0.15s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    box-shadow: 0 6px 20px var(--accent-glow);
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-1px);
+    filter: brightness(1.06);
+  }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: auto;
+  }
+
+  .lang-group {
+    display: flex;
+    align-items: center;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 3px;
+  }
+
+  .lang-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    font-weight: 800;
+    font-size: 11px;
+    padding: 6px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+  }
+
+  .lang-btn.active {
+    background: var(--accent);
+    color: #07090f;
+  }
+
+  .icon-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--text-main);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .icon-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    transform: rotate(20deg);
+  }
+
+  /* Hero Selector Strip */
+  .hero-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 18px;
+    border-radius: 20px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    margin-bottom: 14px;
+  }
+
+  .hero-strip-top {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .hero-strip-label {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  .active-hero-pill {
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    font-size: 12px;
+    font-weight: 800;
+  }
+
+  .hero-controls-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .physics-hint {
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .ghost-btn {
+    padding: 7px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--text-main);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.18s ease;
+  }
+
+  .ghost-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .hero-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    width: 100%;
+  }
+
+  .hero-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--text-main);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .hero-chip:hover {
+    border-color: var(--accent);
+    transform: translateY(-1px);
+  }
+
+  .hero-chip.active {
+    background: var(--accent);
+    color: #07090f;
+    border-color: var(--accent);
+    box-shadow: 0 6px 20px var(--accent-glow);
+  }
+
+  .hero-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--chip-color, var(--accent));
+    box-shadow: 0 0 8px var(--chip-color, var(--accent));
+  }
+
+  /* Glass Pill Navigation Tabs */
+  .nav-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  .nav-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .nav-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 10px 18px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.03));
+    backdrop-filter: blur(14px);
+    color: var(--text-main);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 8px 24px rgba(0, 0, 0, 0.28);
+    transition: all 0.2s ease;
+  }
+
+  .nav-pill:hover {
+    border-color: rgba(255, 255, 255, 0.28);
+    transform: translateY(-1px);
+  }
+
+  .nav-pill.active {
+    background: var(--accent);
+    color: #07090f;
+    border-color: var(--accent);
+    box-shadow: 0 8px 24px var(--accent-glow);
+  }
+
+  .nav-count {
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 800;
+    background: rgba(0, 0, 0, 0.25);
+  }
+
+  .nav-pill.active .nav-count {
+    background: rgba(7, 9, 15, 0.18);
+    color: #07090f;
+  }
+
+  .source-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .source-label {
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+  }
+
+  .source-pill {
+    padding: 7px 13px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--text-main);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.18s ease;
+  }
+
+  .source-pill.active {
+    background: var(--accent);
+    color: #07090f;
+    border-color: var(--accent);
+  }
+
+  /* Genre / Artist Chips */
+  .chips-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 18px;
+  }
+
+  .chip-btn {
+    padding: 7px 15px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--text-muted);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.18s ease;
+  }
+
+  .chip-btn:hover,
+  .chip-btn.active {
+    color: var(--text-main);
+    border-color: var(--accent);
+    background: rgba(255, 255, 255, 0.09);
+  }
+
+  /* Section Header */
+  .section-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .section-title {
+    font-size: 24px;
+    font-weight: 900;
+    letter-spacing: -0.02em;
+  }
+
+  .section-sub {
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+
+  /* Track Grid */
+  .tracks-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+    gap: 18px;
+  }
+
+  .track-card {
+    position: relative;
+    border-radius: 20px;
+    padding: 12px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    backdrop-filter: blur(14px);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    cursor: pointer;
+    transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .track-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(255, 255, 255, 0.25);
+    box-shadow: 0 16px 34px rgba(0, 0, 0, 0.45);
+  }
+
+  .track-card.playing {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent), 0 14px 32px var(--accent-glow);
+  }
+
+  .cover-wrap {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    border-radius: 15px;
+    overflow: hidden;
+    background: linear-gradient(135deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02));
+  }
+
+  .cover-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .cover-fallback {
+    position: absolute;
+    inset: 0;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 14px;
+    text-align: center;
+    background:
+      radial-gradient(circle at 30% 25%, var(--accent-glow), transparent 60%),
+      linear-gradient(145deg, #111827, #090d16);
+    color: var(--text-main);
+  }
+
+  .cover-wrap.is-fallback img {
+    display: none;
+  }
+
+  .cover-wrap.is-fallback .cover-fallback {
+    display: flex;
+  }
+
+  .cover-fallback-badge {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--accent);
+  }
+
+  .cover-fallback-title {
+    font-size: 13px;
+    font-weight: 800;
+    line-height: 1.25;
+    max-height: 2.5em;
+    overflow: hidden;
+  }
+
+  .card-play-btn {
+    position: absolute;
+    right: 10px;
+    bottom: 10px;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: none;
+    background: var(--accent);
+    color: #07090f;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55);
+    transition: transform 0.16s ease, filter 0.16s ease;
+  }
+
+  .card-play-btn:hover {
+    transform: scale(1.08);
+    filter: brightness(1.07);
+  }
+
+  .track-title {
+    font-size: 14px;
+    font-weight: 800;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .track-artist {
+    font-size: 12px;
+    color: var(--text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-top: -6px;
+  }
+
+  .track-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-top: auto;
+  }
+
+  .source-tag {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    padding: 4px 8px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.07);
+    color: var(--accent);
+  }
+
+  .card-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .mini-btn {
+    border: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--text-muted);
+    border-radius: 999px;
+    padding: 4px 9px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    transition: all 0.15s ease;
+  }
+
+  .mini-btn:hover,
+  .mini-btn.active {
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+
+  /* Playlists Panel */
+  .playlists-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 16px;
+  }
+
+  .playlist-card {
+    padding: 16px;
+    border-radius: 18px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .empty-state {
+    padding: 44px 20px;
+    text-align: center;
+    border-radius: 20px;
+    background: var(--bg-card);
+    border: 1px dashed var(--border);
+    color: var(--text-muted);
+    grid-column: 1 / -1;
+  }
+
+  /* Bottom Player Bar */
+  .player-bar {
+    position: fixed;
+    left: 16px;
+    right: 16px;
+    bottom: 14px;
+    max-width: 1248px;
+    margin: 0 auto;
+    padding: 12px 18px;
+    border-radius: 24px;
+    background: var(--bg-glass);
+    border: 1px solid var(--border);
+    backdrop-filter: blur(22px);
+    box-shadow: 0 20px 55px rgba(0, 0, 0, 0.65);
+    display: grid;
+    grid-template-columns: minmax(170px, 1.1fr) minmax(240px, 1.8fr) minmax(130px, 0.8fr);
+    align-items: center;
+    gap: 16px;
+    z-index: 900;
+  }
+
+  @media (max-width: 780px) {
+    .player-bar {
+      grid-template-columns: 1fr;
+      gap: 10px;
+      padding: 12px 14px;
+    }
+  }
+
+  .now-playing {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .now-thumb {
+    width: 48px;
+    height: 48px;
+    border-radius: 13px;
+    object-fit: cover;
+    background: rgba(255, 255, 255, 0.06);
+    flex-shrink: 0;
+  }
+
+  .now-info {
+    min-width: 0;
+  }
+
+  .now-title {
+    font-size: 13px;
+    font-weight: 800;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .now-artist {
+    font-size: 11px;
+    color: var(--text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .player-center {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .transport-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .ctrl-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text-main);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .ctrl-btn:hover,
+  .ctrl-btn.active {
+    color: var(--accent);
+    background: rgba(255, 255, 255, 0.06);
+  }
+
+  .play-main-btn {
+    position: relative;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    border: none;
+    background: var(--accent);
+    color: #07090f;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    box-shadow: 0 0 24px var(--accent-glow);
+    transition: transform 0.16s ease;
+  }
+
+  .play-main-btn:hover {
+    transform: scale(1.06);
+  }
+
+  .play-ripple {
+    position: absolute;
+    inset: -6px;
+    border-radius: 50%;
+    border: 2px solid var(--accent);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .play-ripple.burst {
+    animation: rippleOut 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+
+  @keyframes rippleOut {
+    0% { transform: scale(0.85); opacity: 0.95; }
+    100% { transform: scale(1.85); opacity: 0; }
+  }
+
+  .seek-row {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  input[type="range"] {
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+
+  .seek-slider {
+    flex: 1;
+    height: 5px;
+  }
+
+  .player-right {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+
+  .vol-slider {
+    width: 90px;
+    height: 5px;
+  }
+
+  /* Modals */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.72);
+    backdrop-filter: blur(8px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    z-index: 2000;
+  }
+
+  .modal-backdrop.open {
+    display: flex;
+  }
+
+  .modal-card {
+    width: 100%;
+    max-width: 520px;
+    border-radius: 22px;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    padding: 22px;
+    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.75);
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    max-height: 88vh;
+    overflow-y: auto;
+  }
+
+  .modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .hotkey-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .hotkey-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 12px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.04);
+    font-size: 13px;
+  }
+
+  kbd {
+    padding: 3px 8px;
+    border-radius: 7px;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid var(--border);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  /* Toast */
+  .toast-container {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    z-index: 3000;
+    pointer-events: none;
+  }
+
+  .toast {
+    padding: 11px 16px;
+    border-radius: 14px;
+    background: var(--bg-glass);
+    border: 1px solid var(--accent);
+    color: var(--text-main);
+    font-size: 13px;
+    font-weight: 700;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+    animation: toastIn 0.22s ease;
+  }
+
+  @keyframes toastIn {
+    from { opacity: 0; transform: translateY(-8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Screen-Space FX Layer (Spider-Man Web, Thor Lightning, Cap Shield, Iron Beam) */
+  #fxLayer {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    pointer-events: none;
+    z-index: 940;
+    overflow: visible;
+  }
+
+  /* Grounded Contact Shadow under Hero */
+  #heroShadow {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 96px;
+    height: 22px;
+    border-radius: 50%;
+    background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0.25) 55%, transparent 75%);
+    pointer-events: none;
+    z-index: 948;
+    transform-origin: center center;
+    will-change: transform, opacity;
+  }
+
+  /* Interactive Physics Hero Mascot */
+  #heroMascot {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 132px;
+    height: 158px;
+    z-index: 950;
+    cursor: grab;
+    user-select: none;
+    touch-action: none;
+    transform-origin: 50% 88%;
+    will-change: transform;
+    filter: drop-shadow(0 14px 22px rgba(0, 0, 0, 0.65));
+  }
+
+  #heroMascot:active {
+    cursor: grabbing;
+  }
+
+  #heroMascot.hidden-mascot {
+    display: none;
+  }
+
+  .hero-bubble {
+    position: absolute;
+    top: -28px;
+    left: 50%;
+    transform: translateX(-50%) scale(0.85);
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--accent);
+    color: #07090f;
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    box-shadow: 0 6px 18px var(--accent-glow);
+    transition: opacity 0.18s ease, transform 0.18s ease;
+  }
+
+  .hero-bubble.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(-4px) scale(1);
+  }
+
+  .hero-svg-wrap {
+    width: 100%;
+    height: 100%;
+    display: grid;
+    place-items: center;
+  }
+
+  .hero-svg-wrap svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+</style>
+</head>
+<body data-theme="batman">
+<div class="app-shell">
+  <!-- Header -->
+  <header class="topbar">
+    <div class="brand-box">
+      <div class="brand-emblem" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-title">Hero<span>Beats</span></div>
+        <div class="brand-sub" id="brandSub">Audius + Archive Full</div>
+      </div>
+    </div>
+
+    <!-- All 6 Heroes Together in One Panoramic Squad Lineup -->
+    <div class="squad-lineup" id="squadLineup" role="group" aria-label="Superhero Squad"></div>
+
+    <form class="search-form" id="searchForm">
+      <input type="text" class="search-input" id="searchInput" autocomplete="off" />
+      <button type="submit" class="btn-primary" id="searchBtn">Найти</button>
+    </form>
+
+    <div class="header-right">
+      <div class="lang-group" role="group" aria-label="Language">
+        <button type="button" class="lang-btn active" data-lang="ru">RU</button>
+        <button type="button" class="lang-btn" data-lang="uz">UZ</button>
+        <button type="button" class="lang-btn" data-lang="en">EN</button>
+      </div>
+      <button type="button" class="icon-btn" id="openSettingsBtn" aria-label="Settings">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Superhero Theme & Physics Strip -->
+  <section class="hero-strip">
+    <div class="hero-strip-top">
+      <span class="hero-strip-label" id="themesLabel">Темы супергероев</span>
+      <span class="active-hero-pill" id="activeHeroBadge">Batman</span>
+    </div>
+    <div class="hero-controls-right">
+      <span class="physics-hint" id="mascotHint">Перетаскивай и швыряй героя по экрану!</span>
+      <button type="button" class="ghost-btn" id="summonHeroBtn">Позвать</button>
+      <button type="button" class="ghost-btn" id="toggleHeroBtn">Скрыть</button>
+    </div>
+    <div class="hero-buttons" id="heroButtons"></div>
+  </section>
+
+  <!-- Navigation & Source Controls -->
+  <div class="nav-bar">
+    <div class="nav-pills" role="tablist">
+      <button type="button" class="nav-pill active" data-tab="discover" id="tabDiscover">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"/></svg>
+        <span class="nav-label">Главная</span>
+      </button>
+      <button type="button" class="nav-pill" data-tab="favorites" id="tabFavorites">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+        <span class="nav-label">Избранное</span>
+        <span class="nav-count" id="favCount">0</span>
+      </button>
+      <button type="button" class="nav-pill" data-tab="playlists" id="tabPlaylists">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+        <span class="nav-label">Плейлисты</span>
+        <span class="nav-count" id="plCount">0</span>
+      </button>
+      <button type="button" class="nav-pill" data-tab="history" id="tabHistory">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>
+        <span class="nav-label">История</span>
+      </button>
+    </div>
+
+    <div class="source-bar">
+      <span class="source-label" id="sourceLabel">Источник</span>
+      <button type="button" class="source-pill active" data-source="audius" id="srcAudius">Audius</button>
+      <button type="button" class="source-pill" data-source="archive" id="srcArchive">Archive</button>
+      <button type="button" class="source-pill" data-source="all" id="srcAll">Все</button>
+    </div>
+  </div>
+
+  <!-- Quick Genre / Artist Chips -->
+  <div class="chips-row" id="chipsRow"></div>
+
+  <!-- Section Heading -->
+  <div class="section-head">
+    <div>
+      <h1 class="section-title" id="sectionTitle">В тренде</h1>
+      <p class="section-sub" id="sectionSub"></p>
+    </div>
+    <button type="button" class="btn-primary" id="newPlaylistBtn" style="display:none;">+ Плейлист</button>
+  </div>
+
+  <!-- Main Content -->
+  <main id="contentArea">
+    <div class="tracks-grid" id="tracksGrid"></div>
+    <div class="playlists-grid" id="playlistsGrid" style="display:none;"></div>
+  </main>
+</div>
+
+<!-- Screen-Space Hero FX Layer -->
+<svg id="fxLayer" aria-hidden="true"></svg>
+
+<!-- Grounded Contact Shadow -->
+<div id="heroShadow" aria-hidden="true"></div>
+
+<!-- Interactive Physics Superhero Mascot -->
+<div id="heroMascot" role="button" tabindex="0" aria-label="Superhero Mascot">
+  <div class="hero-bubble" id="heroBubble">PLAY!</div>
+  <div class="hero-svg-wrap" id="heroSvgWrap"></div>
+</div>
+
+<!-- Persistent Bottom Player -->
+<footer class="player-bar">
+  <div class="now-playing">
+    <img class="now-thumb" id="nowThumb" src="" alt="" />
+    <div class="now-info">
+      <div class="now-title" id="nowTitle">Выберите трек</div>
+      <div class="now-artist" id="nowArtist">HeroBeats</div>
+    </div>
+    <button type="button" class="ctrl-btn" id="nowFavBtn" aria-label="Favorite">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+    </button>
+  </div>
+
+  <div class="player-center">
+    <div class="transport-row">
+      <button type="button" class="ctrl-btn" id="shuffleBtn" title="Shuffle">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
+      </button>
+      <button type="button" class="ctrl-btn" id="prevBtn" title="Previous">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+      </button>
+      <button type="button" class="play-main-btn" id="playPauseBtn" aria-label="Play/Pause">
+        <span class="play-ripple" id="playRipple"></span>
+        <svg id="playIcon" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+        <svg id="pauseIcon" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" style="display:none;"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+      </button>
+      <button type="button" class="ctrl-btn" id="nextBtn" title="Next">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+      </button>
+      <button type="button" class="ctrl-btn" id="repeatBtn" title="Repeat">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+      </button>
+    </div>
+    <div class="seek-row">
+      <span id="curTime">0:00</span>
+      <input type="range" class="seek-slider" id="seekSlider" min="0" max="100" value="0" step="0.1" />
+      <span id="durTime">0:00</span>
+    </div>
+  </div>
+
+  <div class="player-right">
+    <button type="button" class="ctrl-btn" id="muteBtn" aria-label="Mute">
+      <svg id="volHighIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+      <svg id="volMuteIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:none;"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+    </button>
+    <input type="range" class="vol-slider" id="volSlider" min="0" max="1" step="0.02" value="0.85" />
+  </div>
+</footer>
+
+<!-- Settings Modal (No Client ID / No API Keys) -->
+<div class="modal-backdrop" id="settingsModal">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h2 id="settingsTitle">Настройки</h2>
+      <button type="button" class="ghost-btn" id="closeSettingsBtn">✕</button>
+    </div>
+    <div>
+      <h3 style="font-size:15px;margin-bottom:6px;" id="libraryTitle">Библиотека</h3>
+      <p style="font-size:13px;color:var(--text-muted);margin-bottom:12px;" id="libraryDesc"></p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <button type="button" class="btn-primary" id="exportBtn">↓ Экспорт</button>
+        <button type="button" class="ghost-btn" id="importBtn">↑ Импорт</button>
+        <input type="file" id="importFileInput" accept="application/json" style="display:none;" />
+      </div>
+    </div>
+    <div>
+      <h3 style="font-size:15px;margin-bottom:8px;" id="hotkeysTitle">Горячие клавиши</h3>
+      <div class="hotkey-list">
+        <div class="hotkey-row"><span id="hkPlayLabel">Пауза / играть</span><kbd>Space</kbd></div>
+        <div class="hotkey-row"><span id="hkNextLabel">Следующий трек</span><kbd>→</kbd></div>
+        <div class="hotkey-row"><span id="hkPrevLabel">Предыдущий трек</span><kbd>←</kbd></div>
+        <div class="hotkey-row"><span id="hkCloseLabel">Закрыть окно</span><kbd>Esc</kbd></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Playlist Modal -->
+<div class="modal-backdrop" id="playlistModal">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h2 id="playlistModalTitle">Плейлисты</h2>
+      <button type="button" class="ghost-btn" id="closePlaylistModalBtn">✕</button>
+    </div>
+    <div id="playlistModalBody"></div>
+  </div>
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+<audio id="audioEl" crossorigin="anonymous" preload="auto"></audio>
+
+<script>
+const TEXTS = {
+  ru: {
+    brandSub: "Audius + Archive Full",
+    searchPlaceholder: "Поиск треков, исполнителей...",
+    searchBtn: "Найти",
+    themesLabel: "Темы супергероев",
+    mascotHint: "Перетаскивай и швыряй героя по экрану!",
+    summonBtn: "Позвать",
+    hideBtn: "Скрыть",
+    showBtn: "Показать",
+    tabDiscover: "Главная",
+    tabFavorites: "Избранное",
+    tabPlaylists: "Плейлисты",
+    tabHistory: "История",
+    sourceLabel: "Источник",
+    srcAudius: "Audius",
+    srcArchive: "Archive",
+    srcAll: "Все",
+    trendingHeading: "В тренде",
+    searchHeading: "Результаты поиска",
+    newPlaylistBtn: "+ Плейлист",
+    loadingStatus: "Загрузка полных треков...",
+    readyStatus: "Нажмите на трек или Play — герой выполнит приём, нажмёт и вернётся!",
+    noResults: "Треки не найдены. Попробуйте другой запрос.",
+    emptyFavs: "В избранном пока пусто. Нажмите ♡ на любом треке.",
+    emptyHistory: "История прослушиваний пока пуста.",
+    emptyPlaylists: "Плейлистов пока нет. Создайте первый плейлист!",
+    selectTrack: "Выберите трек",
+    settingsTitle: "Настройки",
+    libraryTitle: "Библиотека",
+    libraryDesc: "Экспортируйте любимые, плейлисты и историю в файл или перенесите на другое устройство.",
+    exportBtn: "↓ Экспорт",
+    importBtn: "↑ Импорт",
+    hotkeysTitle: "Горячие клавиши",
+    hkPlay: "Пауза / играть",
+    hkNext: "Следующий трек",
+    hkPrev: "Предыдущий трек",
+    hkClose: "Закрыть окно",
+    playlistModalTitle: "Плейлисты",
+    playlistPlaceholder: "Название плейлиста...",
+    tracksSuffix: "треков",
+    openBtn: "Открыть",
+    deleteBtn: "Удалить",
+    backBtn: "← Назад",
+    toastFavAdded: "Добавлено в избранное",
+    toastFavRemoved: "Удалено из избранного",
+    toastPlCreated: "Плейлист создан",
+    toastPlAdded: "Трек добавлен в плейлист",
+    toastPlDeleted: "Плейлист удалён",
+    toastExported: "Библиотека экспортирована",
+    toastImported: "Библиотека импортирована",
+    toastImportErr: "Ошибка при чтении JSON-файла",
+    toastSkipErr: "Поток недоступен — переключаем на следующий трек",
+    bubblePlay: "СТАРТ!",
+    bubblePause: "ПАУЗА!",
+    bubbleThrow: "УХ!",
+    bubblePow: "БАМ!",
+    bubbleHere: "Я ТУТ!",
+    heroes: {
+      batman: "Бэтмен",
+      spiderman: "Человек-паук",
+      hulk: "Халк",
+      thor: "Тор",
+      captain: "Капитан Америка",
+      ironman: "Железный человек"
+    }
+  },
+  uz: {
+    brandSub: "Audius + Archive Full",
+    searchPlaceholder: "Trek yoki ijrochi qidirish...",
+    searchBtn: "Qidirish",
+    themesLabel: "Superqahramon mavzulari",
+    mascotHint: "Qahramonni ekranda sudrab uloqtiring!",
+    summonBtn: "Chaqirish",
+    hideBtn: "Yashirish",
+    showBtn: "Ko'rsatish",
+    tabDiscover: "Bosh sahifa",
+    tabFavorites: "Sevimlilar",
+    tabPlaylists: "Pleylistlar",
+    tabHistory: "Tarix",
+    sourceLabel: "Manba",
+    srcAudius: "Audius",
+    srcArchive: "Archive",
+    srcAll: "Barchasi",
+    trendingHeading: "Trendda",
+    searchHeading: "Qidiruv natijalari",
+    newPlaylistBtn: "+ Pleylist",
+    loadingStatus: "To'liq treklar yuklanmoqda...",
+    readyStatus: "Trek yoki Play bosing — qahramon usulini bajarib, bosadi va qaytadi!",
+    noResults: "Treklar topilmadi. Boshqa so'rov kiriting.",
+    emptyFavs: "Sevimlilar ro'yxati bo'sh. Istalgan trekda ♡ bosing.",
+    emptyHistory: "Tinglangan treklar tarixi bo'sh.",
+    emptyPlaylists: "Hozircha pleylistlar yo'q. Birinchisini yarating!",
+    selectTrack: "Trekni tanlang",
+    settingsTitle: "Sozlamalar",
+    libraryTitle: "Kutubxona",
+    libraryDesc: "Sevimlilar, pleylistlar va tarixni faylga eksport qiling yoki boshqa qurilmaga ko'chiring.",
+    exportBtn: "↓ Eksport",
+    importBtn: "↑ Import",
+    hotkeysTitle: "Tezkor tugmalar",
+    hkPlay: "To'xtatish / ijro",
+    hkNext: "Keyingi trek",
+    hkPrev: "Oldingi trek",
+    hkClose: "Oynani yopish",
+    playlistModalTitle: "Pleylistlar",
+    playlistPlaceholder: "Pleylist nomi...",
+    tracksSuffix: "ta trek",
+    openBtn: "Ochish",
+    deleteBtn: "O'chirish",
+    backBtn: "← Ortga",
+    toastFavAdded: "Sevimlilarga qo'shildi",
+    toastFavRemoved: "Sevimlilardan o'chirildi",
+    toastPlCreated: "Pleylist yaratildi",
+    toastPlAdded: "Trek pleylistga qo'shildi",
+    toastPlDeleted: "Pleylist o'chirildi",
+    toastExported: "Kutubxona eksport qilindi",
+    toastImported: "Kutubxona import qilindi",
+    toastImportErr: "JSON faylini o'qishda xatolik",
+    toastSkipErr: "Oqim mavjud emas — keyingi trekka o'tilmoqda",
+    bubblePlay: "BOSHLANDI!",
+    bubblePause: "TO'XTADI!",
+    bubbleThrow: "UH!",
+    bubblePow: "BUM!",
+    bubbleHere: "MAN SHU YERDA!",
+    heroes: {
+      batman: "Betmen",
+      spiderman: "O'rgimchak odam",
+      hulk: "Xalk",
+      thor: "Tor",
+      captain: "Kapitan Amerika",
+      ironman: "Temir odam"
+    }
+  },
+  en: {
+    brandSub: "Audius + Archive Full",
+    searchPlaceholder: "Search tracks, artists...",
+    searchBtn: "Search",
+    themesLabel: "Superhero Themes",
+    mascotHint: "Drag and throw your hero across the screen!",
+    summonBtn: "Summon",
+    hideBtn: "Hide",
+    showBtn: "Show",
+    tabDiscover: "Home",
+    tabFavorites: "Favorites",
+    tabPlaylists: "Playlists",
+    tabHistory: "History",
+    sourceLabel: "Source",
+    srcAudius: "Audius",
+    srcArchive: "Archive",
+    srcAll: "All",
+    trendingHeading: "Trending Now",
+    searchHeading: "Search Results",
+    newPlaylistBtn: "+ Playlist",
+    loadingStatus: "Loading full-length tracks...",
+    readyStatus: "Click a track or Play — hero executes their signature move, presses & returns!",
+    noResults: "No tracks found. Try another search.",
+    emptyFavs: "No favorites yet. Click ♡ on any track.",
+    emptyHistory: "Your listening history is empty.",
+    emptyPlaylists: "No playlists yet. Create your first playlist!",
+    selectTrack: "Select a track",
+    settingsTitle: "Settings",
+    libraryTitle: "Library",
+    libraryDesc: "Export your favorites, playlists, and history to a JSON file or import on another device.",
+    exportBtn: "↓ Export",
+    importBtn: "↑ Import",
+    hotkeysTitle: "Hotkeys",
+    hkPlay: "Play / Pause",
+    hkNext: "Next Track",
+    hkPrev: "Previous Track",
+    hkClose: "Close Modal",
+    playlistModalTitle: "Playlists",
+    playlistPlaceholder: "Playlist name...",
+    tracksSuffix: "tracks",
+    openBtn: "Open",
+    deleteBtn: "Delete",
+    backBtn: "← Back",
+    toastFavAdded: "Added to favorites",
+    toastFavRemoved: "Removed from favorites",
+    toastPlCreated: "Playlist created",
+    toastPlAdded: "Added track to playlist",
+    toastPlDeleted: "Playlist deleted",
+    toastExported: "Library exported",
+    toastImported: "Library imported",
+    toastImportErr: "Failed to parse JSON file",
+    toastSkipErr: "Stream unavailable — skipping to next track",
+    bubblePlay: "PLAY!",
+    bubblePause: "PAUSE!",
+    bubbleThrow: "WHOOSH!",
+    bubblePow: "POW!",
+    bubbleHere: "I'M HERE!",
+    heroes: {
+      batman: "Batman",
+      spiderman: "Spider-Man",
+      hulk: "Hulk",
+      thor: "Thor",
+      captain: "Captain America",
+      ironman: "Iron Man"
+    }
+  }
+};
+
+const HEROES = [
+  { id: "batman", color: "#f5c518" },
+  { id: "spiderman", color: "#ef4444" },
+  { id: "hulk", color: "#22c55e" },
+  { id: "thor", color: "#38bdf8" },
+  { id: "captain", color: "#3b82f6" },
+  { id: "ironman", color: "#f97316" }
+];
+
+const QUICK_CHIPS = [
+  { label: "Synthwave", query: "synthwave" },
+  { label: "Hip-Hop", query: "hip hop" },
+  { label: "Lo-Fi", query: "lofi chill" },
+  { label: "Rock", query: "rock" },
+  { label: "Cinematic", query: "epic cinematic" },
+  { label: "Uzbek", query: "uzbek music" }
+];
+
+const AUDIUS_NODES = [
+  "https://discoveryprovider.audius.co",
+  "https://discoveryprovider2.audius.co",
+  "https://audius-discovery-1.cultur3stake.com",
+  "https://audius-discovery-2.cultur3stake.com"
+];
+
+let activeAudiusNode = AUDIUS_NODES[0];
+
+const state = {
+  lang: localStorage.getItem("hb_lang") || "ru",
+  hero: localStorage.getItem("hb_hero") || "batman",
+  source: localStorage.getItem("hb_source") || "audius",
+  tab: "discover",
+  tracks: [],
+  favorites: JSON.parse(localStorage.getItem("hb_favs") || "[]"),
+  playlists: JSON.parse(localStorage.getItem("hb_playlists") || "[]"),
+  history: JSON.parse(localStorage.getItem("hb_history") || "[]"),
+  currentIndex: -1,
+  currentTrack: null,
+  shuffle: false,
+  repeat: false,
+  mascotVisible: localStorage.getItem("hb_mascot_visible") !== "false",
+  activePlaylistId: null
+};
+
+const audioEl = document.getElementById("audioEl");
+const mascotEl = document.getElementById("heroMascot");
+const shadowEl = document.getElementById("heroShadow");
+const fxLayer = document.getElementById("fxLayer");
+const bubbleEl = document.getElementById("heroBubble");
+const heroSvgWrap = document.getElementById("heroSvgWrap");
+
+function t(key) {
+  return (TEXTS[state.lang] && TEXTS[state.lang][key]) || TEXTS.en[key] || key;
+}
+
+function heroName(id) {
+  return (TEXTS[state.lang] && TEXTS[state.lang].heroes && TEXTS[state.lang].heroes[id]) || id;
+}
+
+function showToast(msg) {
+  const box = document.getElementById("toastContainer");
+  const el = document.createElement("div");
+  el.className = "toast";
+  el.textContent = msg;
+  box.appendChild(el);
+  setTimeout(() => {
+    el.style.opacity = "0";
+    el.style.transform = "translateY(-6px)";
+    setTimeout(() => el.remove(), 220);
+  }, 2400);
+}
+
+function saveState() {
+  localStorage.setItem("hb_lang", state.lang);
+  localStorage.setItem("hb_hero", state.hero);
+  localStorage.setItem("hb_source", state.source);
+  localStorage.setItem("hb_favs", JSON.stringify(state.favorites));
+  localStorage.setItem("hb_playlists", JSON.stringify(state.playlists));
+  localStorage.setItem("hb_history", JSON.stringify(state.history.slice(0, 60)));
+  localStorage.setItem("hb_mascot_visible", String(state.mascotVisible));
+}
+
+function escapeHtml(str) {
+  return String(str || "").replace(/[&<>"']/g, m => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[m]));
+}
+
+/* Detailed Realistic Shaded Comic SVG Characters */
+function renderHeroSVG(heroId, uid = "main") {
+  const gId = (name) => `${heroId}_${uid}_${name}`;
+  if (heroId === "batman") {
+    return `<svg viewBox="0 0 130 156" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="${gId('cape')}" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#1e293b"/>
+          <stop offset="55%" stop-color="#0b1120"/>
+          <stop offset="100%" stop-color="#03050a"/>
+        </linearGradient>
+        <linearGradient id="${gId('suit')}" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#334155"/>
+          <stop offset="100%" stop-color="#0f172a"/>
+        </linearGradient>
+        <radialGradient id="${gId('belt')}" cx="50%" cy="35%" r="65%">
+          <stop offset="0%" stop-color="#fde047"/>
+          <stop offset="100%" stop-color="#eab308"/>
+        </radialGradient>
+      </defs>
+      <!-- Scalloped Cape -->
+      <path d="M36 48 L8 124 L26 116 L40 132 L56 116 L65 130 L74 116 L90 132 L104 116 L122 124 L94 48 Z" fill="url(#${gId('cape')})" stroke="#38bdf8" stroke-opacity="0.25" stroke-width="1.5"/>
+      <!-- Legs -->
+      <path d="M46 102 L42 142 L58 142 L61 104 Z" fill="#0b1120"/>
+      <path d="M69 104 L72 142 L88 142 L84 102 Z" fill="#0b1120"/>
+      <!-- Boots -->
+      <path d="M40 130 L59 130 L60 146 L38 146 Z" fill="#050811"/>
+      <path d="M71 130 L90 130 L92 146 L70 146 Z" fill="#050811"/>
+      <!-- Torso -->
+      <path d="M38 48 L92 48 L86 104 L44 104 Z" fill="url(#${gId('suit')})"/>
+      <!-- Chest Muscle Shading & Bat Emblem -->
+      <path d="M44 56 Q54 68 63 58 M86 56 Q76 68 67 58" stroke="#64748b" stroke-width="1.5" fill="none" opacity="0.6"/>
+      <ellipse cx="65" cy="70" rx="16" ry="9" fill="url(#${gId('belt')})"/>
+      <path d="M53 70 Q58 64 62 68 L63 65 L65 67 L67 65 L68 68 Q72 64 77 70 Q71 71 68 74 L65 71 L62 74 Q59 71 53 70 Z" fill="#090d16"/>
+      <!-- Utility Belt -->
+      <rect x="44" y="96" width="42" height="8" rx="2" fill="url(#${gId('belt')})"/>
+      <rect x="61" y="95" width="8" height="10" rx="1.5" fill="#facc15"/>
+      <!-- Arms -->
+      <path d="M38 50 L20 84 L32 90 L45 64 Z" fill="url(#${gId('suit')})"/>
+      <path d="M92 50 L110 84 L98 90 L85 64 Z" fill="url(#${gId('suit')})"/>
+      <!-- Cowl & Ears -->
+      <path d="M46 28 L41 6 L55 21 Q65 18 75 21 L89 6 L84 28 Q87 44 65 48 Q43 44 46 28 Z" fill="#0f172a"/>
+      <path d="M49 32 L61 35 L52 38 Z" fill="#fde047"/>
+      <path d="M81 32 L69 35 L78 38 Z" fill="#fde047"/>
+      <path d="M55 41 Q65 44 75 41" stroke="#334155" stroke-width="2" fill="none" stroke-linecap="round"/>
+    </svg>`;
+  }
+
+  if (heroId === "spiderman") {
+    return `<svg viewBox="0 0 130 156" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <radialGradient id="${gId('red')}" cx="38%" cy="28%" r="72%">
+          <stop offset="0%" stop-color="#f87171"/>
+          <stop offset="55%" stop-color="#dc2626"/>
+          <stop offset="100%" stop-color="#7f1d1d"/>
+        </radialGradient>
+        <linearGradient id="${gId('blue')}" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#3b82f6"/>
+          <stop offset="100%" stop-color="#172554"/>
+        </linearGradient>
+      </defs>
+      <!-- Legs -->
+      <path d="M47 96 L42 144 L57 144 L61 98 Z" fill="url(#${gId('blue')})"/>
+      <path d="M69 98 L73 144 L88 144 L83 96 Z" fill="url(#${gId('blue')})"/>
+      <path d="M43 126 L58 126 L57 144 L42 144 Z" fill="url(#${gId('red')})"/>
+      <path d="M72 126 L87 126 L88 144 L73 144 Z" fill="url(#${gId('red')})"/>
+      <!-- Torso -->
+      <path d="M41 48 L89 48 L83 98 L47 98 Z" fill="url(#${gId('red')})"/>
+      <path d="M44 76 L86 76 L83 98 L47 98 Z" fill="url(#${gId('blue')})"/>
+      <!-- Spider Chest Emblem -->
+      <ellipse cx="65" cy="64" rx="5" ry="7" fill="#090d16"/>
+      <path d="M60 61 L48 54 L44 62 M60 65 L47 67 L43 74 M70 61 L82 54 L86 62 M70 65 L83 67 L87 74" stroke="#090d16" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+      <!-- Arms -->
+      <path d="M41 50 L18 82 L29 90 L46 64 Z" fill="url(#${gId('red')})"/>
+      <path d="M89 50 L112 82 L101 90 L84 64 Z" fill="url(#${gId('red')})"/>
+      <!-- Head & Webbing -->
+      <circle cx="65" cy="29" r="21" fill="url(#${gId('red')})"/>
+      <path d="M44 29 H86 M65 8 V50 M50 14 L80 44 M80 14 L50 44" stroke="#7f1d1d" stroke-width="1" opacity="0.65"/>
+      <!-- Expressive White Lenses -->
+      <path d="M48 26 Q58 22 62 31 Q55 37 48 31 Z" fill="#f8fafc" stroke="#090d16" stroke-width="2.5"/>
+      <path d="M82 26 Q72 22 68 31 Q75 37 82 31 Z" fill="#f8fafc" stroke="#090d16" stroke-width="2.5"/>
+    </svg>`;
+  }
+
+  if (heroId === "hulk") {
+    return `<svg viewBox="0 0 130 156" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <radialGradient id="${gId('skin')}" cx="35%" cy="25%" r="75%">
+          <stop offset="0%" stop-color="#4ade80"/>
+          <stop offset="60%" stop-color="#16a34a"/>
+          <stop offset="100%" stop-color="#14532d"/>
+        </radialGradient>
+        <linearGradient id="${gId('pants')}" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#a855f7"/>
+          <stop offset="100%" stop-color="#581c87"/>
+        </linearGradient>
+      </defs>
+      <!-- Massive Legs -->
+      <rect x="38" y="102" width="20" height="42" rx="7" fill="url(#${gId('skin')})"/>
+      <rect x="72" y="102" width="20" height="42" rx="7" fill="url(#${gId('skin')})"/>
+      <!-- Torn Purple Shorts -->
+      <path d="M35 88 L95 88 L93 114 L72 114 L65 104 L58 114 L37 114 Z" fill="url(#${gId('pants')})"/>
+      <!-- Broad Muscular Torso -->
+      <path d="M28 46 L102 46 L94 92 L36 92 Z" fill="url(#${gId('skin')})"/>
+      <path d="M44 58 Q65 68 86 58 M65 54 V86 M42 80 Q65 90 88 80" stroke="#14532d" stroke-width="2" fill="none" opacity="0.65"/>
+      <!-- Huge Arms & Fists -->
+      <path d="M28 48 L10 88 L26 96 L42 66 Z" fill="url(#${gId('skin')})"/>
+      <path d="M102 48 L120 88 L104 96 L88 66 Z" fill="url(#${gId('skin')})"/>
+      <circle cx="17" cy="96" r="12" fill="url(#${gId('skin')})"/>
+      <circle cx="113" cy="96" r="12" fill="url(#${gId('skin')})"/>
+      <!-- Head & Hair -->
+      <rect x="44" y="12" width="42" height="36" rx="14" fill="url(#${gId('skin')})"/>
+      <path d="M44 20 Q55 8 65 14 Q75 8 86 20 L84 12 L46 12 Z" fill="#090d16"/>
+      <path d="M50 26 L61 30 M80 26 L69 30" stroke="#052e16" stroke-width="2.5" stroke-linecap="round"/>
+      <circle cx="56" cy="31" r="2.6" fill="#fef08a"/>
+      <circle cx="74" cy="31" r="2.6" fill="#fef08a"/>
+      <path d="M54 40 Q65 36 76 40" stroke="#052e16" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+    </svg>`;
+  }
+
+  if (heroId === "thor") {
+    return `<svg viewBox="0 0 130 156" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="${gId('cape')}" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#ef4444"/>
+          <stop offset="100%" stop-color="#7f1d1d"/>
+        </linearGradient>
+        <linearGradient id="${gId('armor')}" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#334155"/>
+          <stop offset="100%" stop-color="#0f172a"/>
+        </linearGradient>
+      </defs>
+      <!-- Crimson Cape -->
+      <path d="M36 48 L12 126 L44 118 L65 128 L86 118 L118 126 L94 48 Z" fill="url(#${gId('cape')})"/>
+      <!-- Legs -->
+      <rect x="45" y="100" width="15" height="44" rx="5" fill="#1e293b"/>
+      <rect x="70" y="100" width="15" height="44" rx="5" fill="#1e293b"/>
+      <!-- Armor Chest -->
+      <path d="M38 48 L92 48 L86 102 L44 102 Z" fill="url(#${gId('armor')})"/>
+      <circle cx="53" cy="64" r="6" fill="#cbd5e1"/>
+      <circle cx="77" cy="64" r="6" fill="#cbd5e1"/>
+      <rect x="44" y="92" width="42" height="8" rx="2" fill="#eab308"/>
+      <!-- Arms -->
+      <path d="M38 50 L20 84 L32 90 L45 64 Z" fill="#eab308"/>
+      <path d="M92 50 L108 78 L96 86 L84 64 Z" fill="#eab308"/>
+      <!-- Mjolnir Hammer -->
+      <rect x="103" y="64" width="5" height="36" rx="2" fill="#78350f"/>
+      <rect x="94" y="52" width="23" height="15" rx="3" fill="#e2e8f0" stroke="#38bdf8" stroke-width="2"/>
+      <!-- Head & Winged Helm -->
+      <circle cx="65" cy="29" r="19" fill="#fde68a"/>
+      <path d="M46 25 Q65 12 84 25 L82 17 Q65 8 48 17 Z" fill="#cbd5e1"/>
+      <path d="M47 22 L17 9 L36 28 Z" fill="#f8fafc"/>
+      <path d="M83 22 L113 9 L94 28 Z" fill="#f8fafc"/>
+      <circle cx="58" cy="31" r="2.4" fill="#38bdf8"/>
+      <circle cx="72" cy="31" r="2.4" fill="#38bdf8"/>
+      <path d="M55 38 Q65 44 75 38" stroke="#92400e" stroke-width="2" fill="none" stroke-linecap="round"/>
+    </svg>`;
+  }
+
+  if (heroId === "captain") {
+    return `<svg viewBox="0 0 130 156" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="${gId('blue')}" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#3b82f6"/>
+          <stop offset="100%" stop-color="#1d4ed8"/>
+        </linearGradient>
+      </defs>
+      <!-- Legs -->
+      <rect x="45" y="100" width="15" height="44" rx="5" fill="#1e3a8a"/>
+      <rect x="70" y="100" width="15" height="44" rx="5" fill="#1e3a8a"/>
+      <rect x="44" y="128" width="17" height="16" rx="3" fill="#b91c1c"/>
+      <rect x="69" y="128" width="17" height="16" rx="3" fill="#b91c1c"/>
+      <!-- Suit Torso -->
+      <path d="M39 48 L91 48 L85 102 L45 102 Z" fill="url(#${gId('blue')})"/>
+      <path d="M39 48 L91 48 L88 60 L42 60 Z" fill="#f8fafc" opacity="0.22"/>
+      <polygon points="65,58 68,65 75,65 70,69 72,76 65,72 58,76 60,69 55,65 62,65" fill="#f8fafc"/>
+      <!-- Arms -->
+      <path d="M39 50 L20 82 L31 89 L45 64 Z" fill="url(#${gId('blue')})"/>
+      <path d="M91 50 L106 82 L94 88 L84 64 Z" fill="url(#${gId('blue')})"/>
+      <!-- Vibranium Shield -->
+      <circle cx="96" cy="84" r="22" fill="#dc2626" stroke="#f8fafc" stroke-width="4"/>
+      <circle cx="96" cy="84" r="14" fill="#f8fafc"/>
+      <circle cx="96" cy="84" r="9" fill="#2563eb"/>
+      <polygon points="96,77 98,82 103,82 99,85 101,90 96,87 91,90 93,85 89,82 94,82" fill="#f8fafc"/>
+      <!-- Cowl -->
+      <circle cx="65" cy="29" r="19" fill="url(#${gId('blue')})"/>
+      <polygon points="65,17 67.5,23 74,23 68.8,27 70.8,33 65,29.5 59.2,33 61.2,27 56,23 62.5,23" fill="#f8fafc"/>
+      <circle cx="57" cy="33" r="2.2" fill="#f8fafc"/>
+      <circle cx="73" cy="33" r="2.2" fill="#f8fafc"/>
+    </svg>`;
+  }
+
+  // Iron Man
+  return `<svg viewBox="0 0 130 156" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="${gId('red')}" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#ef4444"/>
+        <stop offset="65%" stop-color="#b91c1c"/>
+        <stop offset="100%" stop-color="#7f1d1d"/>
+      </linearGradient>
+      <linearGradient id="${gId('gold')}" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#fde047"/>
+        <stop offset="100%" stop-color="#d97706"/>
+      </linearGradient>
+    </defs>
+    <!-- Legs -->
+    <rect x="45" y="100" width="15" height="44" rx="5" fill="url(#${gId('red')})"/>
+    <rect x="70" y="100" width="15" height="44" rx="5" fill="url(#${gId('red')})"/>
+    <rect x="44" y="128" width="17" height="16" rx="4" fill="url(#${gId('gold')})"/>
+    <rect x="69" y="128" width="17" height="16" rx="4" fill="url(#${gId('gold')})"/>
+    <!-- Armor Torso -->
+    <path d="M39 48 L91 48 L85 102 L45 102 Z" fill="url(#${gId('red')})"/>
+    <path d="M47 50 L83 50 L78 86 L52 86 Z" fill="url(#${gId('gold')})" opacity="0.9"/>
+    <!-- Arc Reactor -->
+    <circle cx="65" cy="68" r="7" fill="#0f172a" stroke="#67e8f9" stroke-width="2"/>
+    <circle cx="65" cy="68" r="4" fill="#22d3ee"/>
+    <!-- Arms & Repulsors -->
+    <path d="M39 50 L19 82 L31 89 L45 64 Z" fill="url(#${gId('red')})"/>
+    <path d="M91 50 L111 82 L99 89 L85 64 Z" fill="url(#${gId('red')})"/>
+    <circle cx="24" cy="87" r="6" fill="url(#${gId('gold')})"/>
+    <circle cx="106" cy="87" r="6" fill="url(#${gId('gold')})"/>
+    <!-- Helmet -->
+    <rect x="46" y="11" width="38" height="36" rx="13" fill="url(#${gId('red')})"/>
+    <path d="M51 22 L79 22 L77 42 L53 42 Z" fill="url(#${gId('gold')})"/>
+    <rect x="53" y="27" width="9" height="4" rx="1.5" fill="#22d3ee"/>
+    <rect x="68" y="27" width="9" height="4" rx="1.5" fill="#22d3ee"/>
+    <path d="M58 37 H72" stroke="#92400e" stroke-width="2" stroke-linecap="round"/>
+  </svg>`;
+}
+
+function buildSquadLineup() {
+  const lineup = document.getElementById("squadLineup");
+  lineup.innerHTML = HEROES.map(h => `
+    <button type="button" class="squad-member ${state.hero === h.id ? "active" : ""}" data-hero="${h.id}" title="${escapeHtml(heroName(h.id))}">
+      ${renderHeroSVG(h.id, "sq")}
+    </button>
+  `).join("");
+
+  lineup.querySelectorAll(".squad-member").forEach(btn => {
+    btn.addEventListener("click", () => {
+      setHero(btn.dataset.hero);
+      triggerBubble(t("bubbleHere"), 1100);
+    });
+  });
+}
+
+function buildHeroButtons() {
+  const wrap = document.getElementById("heroButtons");
+  wrap.innerHTML = HEROES.map(h => `
+    <button type="button" class="hero-chip ${state.hero === h.id ? "active" : ""}" data-hero="${h.id}" style="--chip-color:${h.color}">
+      <span class="hero-dot"></span>
+      <span>${escapeHtml(heroName(h.id))}</span>
+    </button>
+  `).join("");
+
+  wrap.querySelectorAll(".hero-chip").forEach(btn => {
+    btn.addEventListener("click", () => {
+      setHero(btn.dataset.hero);
+      triggerBubble(t("bubbleHere"), 1100);
+    });
+  });
+}
+
+function setHero(heroId) {
+  if (!HEROES.some(h => h.id === heroId)) return;
+  state.hero = heroId;
+  document.body.setAttribute("data-theme", heroId);
+  document.getElementById("activeHeroBadge").textContent = heroName(heroId);
+  heroSvgWrap.innerHTML = renderHeroSVG(heroId, "main");
+  buildSquadLineup();
+  buildHeroButtons();
+  saveState();
+}
+
+function triggerBubble(text, ms = 1200) {
+  bubbleEl.textContent = text;
+  bubbleEl.classList.add("show");
+  clearTimeout(triggerBubble._timer);
+  triggerBubble._timer = setTimeout(() => {
+    bubbleEl.classList.remove("show");
+  }, ms);
+}
+
+/* 60fps dt-Clamped Physics Engine + Signature Move & Auto-Return */
+const MASCOT_W = 132;
+const MASCOT_H = 158;
+const GRAVITY = 2150;
+const BOUNCE = 0.62;
+const FLOOR_FRICTION = 0.88;
+
+const physics = {
+  x: Math.max(24, window.innerWidth - MASCOT_W - 36),
+  y: Math.max(120, window.innerHeight - MASCOT_H - 120),
+  vx: 0,
+  vy: 0,
+  scaleX: 1,
+  scaleY: 1,
+  rotation: 0,
+  dragging: false,
+  pointerId: null,
+  dragOffsetX: 0,
+  dragOffsetY: 0,
+  samples: [],
+  actionMode: "idle", // "idle" | "moveToPlay" | "returning"
+  actionTimer: 0,
+  targetX: 0,
+  targetY: 0,
+  pendingCallback: null,
+  homeX: Math.max(24, window.innerWidth - MASCOT_W - 36),
+  homeY: Math.max(120, window.innerHeight - MASCOT_H - 120),
+  beatPhase: 0,
+  lastTime: performance.now()
+};
+
+function computeHomePosition() {
+  const bar = document.querySelector(".player-bar");
+  const barTop = bar ? bar.getBoundingClientRect().top : window.innerHeight - 90;
+  physics.homeX = Math.max(18, window.innerWidth - MASCOT_W - 32);
+  physics.homeY = Math.max(90, barTop - MASCOT_H - 14);
+}
+
+function clampPhysicsBounds() {
+  const bar = document.querySelector(".player-bar");
+  const floorY = bar ? Math.min(window.innerHeight - MASCOT_H - 6, bar.getBoundingClientRect().top - MASCOT_H + 8) : window.innerHeight - MASCOT_H - 12;
+  const minX = 8;
+  const maxX = Math.max(minX, window.innerWidth - MASCOT_W - 8);
+  const minY = 8;
+  const maxY = Math.max(minY, floorY);
+
+  if (physics.x < minX) {
+    physics.x = minX;
+    if (physics.vx < 0) physics.vx = -physics.vx * BOUNCE;
+  } else if (physics.x > maxX) {
+    physics.x = maxX;
+    if (physics.vx > 0) physics.vx = -physics.vx * BOUNCE;
+  }
+
+  if (physics.y < minY) {
+    physics.y = minY;
+    if (physics.vy < 0) physics.vy = -physics.vy * BOUNCE;
+  } else if (physics.y > maxY) {
+    physics.y = maxY;
+    if (Math.abs(physics.vy) > 130) {
+      physics.vy = -physics.vy * BOUNCE;
+      physics.scaleX = 1.24;
+      physics.scaleY = 0.78;
+    } else {
+      physics.vy = 0;
+    }
+    physics.vx *= FLOOR_FRICTION;
+  }
+
+  return maxY;
+}
+
+function clearFxLayer() {
+  fxLayer.innerHTML = "";
+}
+
+function spawnSignatureFX(heroId, startX, startY, targetX, targetY) {
+  clearFxLayer();
+  const ns = "http://www.w3.org/2000/svg";
+  const addEl = (tag, attrs) => {
+    const el = document.createElementNS(ns, tag);
+    for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+    fxLayer.appendChild(el);
+    return el;
+  };
+
+  if (heroId === "spiderman") {
+    const anchorX = Math.min(window.innerWidth - 60, Math.max(80, (startX + targetX) * 0.5));
+    const anchorY = 36;
+    const line = addEl("line", {
+      x1: startX, y1: startY, x2: anchorX, y2: anchorY,
+      stroke: "#f8fafc", "stroke-width": "3.5", "stroke-linecap": "round", opacity: "0.95"
+    });
+    const line2 = addEl("line", {
+      x1: anchorX, y1: anchorY, x2: targetX, y2: targetY,
+      stroke: "#e2e8f0", "stroke-width": "2.5", "stroke-dasharray": "6 4", opacity: "0.85"
+    });
+    addEl("circle", { cx: anchorX, cy: anchorY, r: "6", fill: "#ef4444", stroke: "#f8fafc", "stroke-width": "2" });
+    setTimeout(() => { line.remove(); line2.remove(); clearFxLayer(); }, 620);
+  } else if (heroId === "thor") {
+    const bolt = addEl("polyline", {
+      points: `${targetX - 24},0 ${targetX + 12},${targetY * 0.45} ${targetX - 14},${targetY * 0.5} ${targetX},${targetY}`,
+      fill: "none", stroke: "#38bdf8", "stroke-width": "6", "stroke-linecap": "round", "stroke-linejoin": "round"
+    });
+    const core = addEl("polyline", {
+      points: `${targetX - 24},0 ${targetX + 12},${targetY * 0.45} ${targetX - 14},${targetY * 0.5} ${targetX},${targetY}`,
+      fill: "none", stroke: "#f8fafc", "stroke-width": "2.5", "stroke-linecap": "round", "stroke-linejoin": "round"
+    });
+    setTimeout(() => { bolt.remove(); core.remove(); clearFxLayer(); }, 540);
+  } else if (heroId === "captain") {
+    const shield = addEl("circle", {
+      cx: startX, cy: startY, r: "18",
+      fill: "#dc2626", stroke: "#f8fafc", "stroke-width": "3.5"
+    });
+    const inner = addEl("circle", {
+      cx: startX, cy: startY, r: "8",
+      fill: "#2563eb"
+    });
+    const t0 = performance.now();
+    const animShield = (now) => {
+      const p = Math.min(1, (now - t0) / 360);
+      const cx = startX + (targetX - startX) * p;
+      const cy = startY + (targetY - startY) * p - Math.sin(p * Math.PI) * 48;
+      shield.setAttribute("cx", cx);
+      shield.setAttribute("cy", cy);
+      inner.setAttribute("cx", cx);
+      inner.setAttribute("cy", cy);
+      if (p < 1) requestAnimationFrame(animShield);
+      else { shield.remove(); inner.remove(); }
+    };
+    requestAnimationFrame(animShield);
+  } else if (heroId === "ironman") {
+    const beam = addEl("line", {
+      x1: startX, y1: startY, x2: targetX, y2: targetY,
+      stroke: "#22d3ee", "stroke-width": "7", "stroke-linecap": "round", opacity: "0.9"
+    });
+    const glow = addEl("line", {
+      x1: startX, y1: startY, x2: targetX, y2: targetY,
+      stroke: "#f8fafc", "stroke-width": "2.5", "stroke-linecap": "round"
+    });
+    setTimeout(() => { beam.remove(); glow.remove(); clearFxLayer(); }, 480);
+  } else if (heroId === "batman") {
+    const wave = addEl("circle", {
+      cx: targetX, cy: targetY, r: "10",
+      fill: "none", stroke: "#f5c518", "stroke-width": "3", opacity: "0.9"
+    });
+    const t0 = performance.now();
+    const animWave = (now) => {
+      const p = Math.min(1, (now - t0) / 420);
+      wave.setAttribute("r", 10 + p * 46);
+      wave.setAttribute("opacity", String(1 - p));
+      if (p < 1) requestAnimationFrame(animWave);
+      else wave.remove();
+    };
+    requestAnimationFrame(animWave);
+  } else if (heroId === "hulk") {
+    const slam = addEl("ellipse", {
+      cx: targetX, cy: targetY + 12, rx: "16", ry: "6",
+      fill: "none", stroke: "#22c55e", "stroke-width": "4"
+    });
+    const t0 = performance.now();
+    const animSlam = (now) => {
+      const p = Math.min(1, (now - t0) / 450);
+      slam.setAttribute("rx", 16 + p * 58);
+      slam.setAttribute("ry", 6 + p * 18);
+      slam.setAttribute("opacity", String(1 - p));
+      if (p < 1) requestAnimationFrame(animSlam);
+      else slam.remove();
+    };
+    requestAnimationFrame(animSlam);
+  }
+}
+
+function executeHeroActionAndReturn(bubbleText, callback) {
+  if (!state.mascotVisible) {
+    if (callback) callback();
+    return;
+  }
+  computeHomePosition();
+  const playBtn = document.getElementById("playPauseBtn");
+  const rect = playBtn ? playBtn.getBoundingClientRect() : { left: window.innerWidth * 0.5, top: window.innerHeight - 60, width: 46, height: 46 };
+  physics.targetX = Math.max(12, Math.min(window.innerWidth - MASCOT_W - 12, rect.left + rect.width * 0.5 - MASCOT_W * 0.5));
+  physics.targetY = Math.max(12, Math.min(window.innerHeight - MASCOT_H - 12, rect.top + rect.height * 0.5 - MASCOT_H * 0.72));
+  physics.actionMode = "moveToPlay";
+  physics.actionTimer = 0;
+  physics.pendingCallback = callback || null;
+
+  triggerBubble(bubbleText, 1300);
+  spawnSignatureFX(
+    state.hero,
+    physics.x + MASCOT_W * 0.5,
+    physics.y + MASCOT_H * 0.45,
+    rect.left + rect.width * 0.5,
+    rect.top + rect.height * 0.5
+  );
+}
+
+function stepPhysics(now) {
+  const rawDt = (now - physics.lastTime) / 1000;
+  physics.lastTime = now;
+  const dt = Math.min(0.05, Math.max(0.001, rawDt));
+
+  computeHomePosition();
+
+  if (!physics.dragging) {
+    if (physics.actionMode === "moveToPlay") {
+      physics.actionTimer += dt;
+      const dx = physics.targetX - physics.x;
+      const dy = physics.targetY - physics.y;
+      const dist = Math.hypot(dx, dy);
+      const speed = 1350;
+      if (dist < 18 || physics.actionTimer > 0.65) {
+        physics.x = physics.targetX;
+        physics.y = physics.targetY;
+        physics.vx = 0;
+        physics.vy = 0;
+        physics.scaleX = 1.22;
+        physics.scaleY = 0.8;
+        physics.rotation = 0;
+
+        const ripple = document.getElementById("playRipple");
+        if (ripple) {
+          ripple.classList.remove("burst");
+          void ripple.offsetWidth;
+          ripple.classList.add("burst");
+        }
+        if (physics.pendingCallback) {
+          const cb = physics.pendingCallback;
+          physics.pendingCallback = null;
+          cb();
+        }
+        physics.actionMode = "returning";
+        physics.actionTimer = 0;
+      } else {
+        physics.x += (dx / dist) * speed * dt;
+        physics.y += (dy / dist) * speed * dt;
+        physics.rotation = Math.max(-18, Math.min(18, (dx / dist) * 16));
+      }
+    } else if (physics.actionMode === "returning") {
+      physics.actionTimer += dt;
+      const dx = physics.homeX - physics.x;
+      const dy = physics.homeY - physics.y;
+      const dist = Math.hypot(dx, dy);
+      const speed = 1050;
+      if (dist < 14 || physics.actionTimer > 0.85) {
+        physics.x = physics.homeX;
+        physics.y = physics.homeY;
+        physics.vx = 0;
+        physics.vy = 0;
+        physics.rotation = 0;
+        physics.actionMode = "idle";
+      } else {
+        physics.x += (dx / dist) * speed * dt;
+        physics.y += (dy / dist) * speed * dt;
+        physics.rotation = Math.max(-14, Math.min(14, (dx / dist) * 12));
+      }
+    } else {
+      physics.vy += GRAVITY * dt;
+      physics.x += physics.vx * dt;
+      physics.y += physics.vy * dt;
+      physics.rotation += (physics.vx * 0.015 - physics.rotation) * Math.min(1, dt * 10);
+    }
+  }
+
+  const floorY = clampPhysicsBounds();
+
+  // Recover squash & stretch smoothly
+  physics.scaleX += (1 - physics.scaleX) * Math.min(1, dt * 14);
+  physics.scaleY += (1 - physics.scaleY) * Math.min(1, dt * 14);
+
+  // Beat pulse when playing & idle
+  let beatLift = 0;
+  if (!audioEl.paused && physics.actionMode === "idle" && !physics.dragging) {
+    physics.beatPhase += dt * 7.5;
+    beatLift = Math.abs(Math.sin(physics.beatPhase)) * 10;
+  }
+
+  const renderY = physics.y - beatLift;
+  mascotEl.style.transform = `translate3d(${physics.x.toFixed(1)}px, ${renderY.toFixed(1)}px, 0) rotate(${physics.rotation.toFixed(1)}deg) scale(${physics.scaleX.toFixed(3)}, ${physics.scaleY.toFixed(3)})`;
+
+  // Grounded contact shadow below hero
+  const heightAboveFloor = Math.max(0, floorY - physics.y);
+  const shadowScale = Math.max(0.35, 1 - heightAboveFloor / 360);
+  const shadowOpacity = Math.max(0.18, 0.75 - heightAboveFloor / 450);
+  shadowEl.style.opacity = state.mascotVisible ? shadowOpacity.toFixed(2) : "0";
+  shadowEl.style.transform = `translate3d(${(physics.x + MASCOT_W * 0.5 - 48).toFixed(1)}px, ${(floorY + MASCOT_H - 14).toFixed(1)}px, 0) scale(${shadowScale.toFixed(2)})`;
+
+  requestAnimationFrame(stepPhysics);
+}
+
+mascotEl.addEventListener("pointerdown", (e) => {
+  if (!state.mascotVisible) return;
+  e.preventDefault();
+  mascotEl.setPointerCapture(e.pointerId);
+  physics.dragging = true;
+  physics.pointerId = e.pointerId;
+  physics.actionMode = "idle";
+  physics.pendingCallback = null;
+  physics.vx = 0;
+  physics.vy = 0;
+  physics.scaleX = 1.12;
+  physics.scaleY = 0.9;
+  const rect = mascotEl.getBoundingClientRect();
+  physics.dragOffsetX = e.clientX - rect.left;
+  physics.dragOffsetY = e.clientY - rect.top;
+  physics.samples = [{ x: e.clientX, y: e.clientY, t: performance.now() }];
+});
+
+mascotEl.addEventListener("pointermove", (e) => {
+  if (!physics.dragging || e.pointerId !== physics.pointerId) return;
+  physics.x = e.clientX - physics.dragOffsetX;
+  physics.y = e.clientY - physics.dragOffsetY;
+  const now = performance.now();
+  physics.samples.push({ x: e.clientX, y: e.clientY, t: now });
+  physics.samples = physics.samples.filter(s => now - s.t <= 120);
+});
+
+function releaseMascot(e) {
+  if (!physics.dragging || (e && e.pointerId !== physics.pointerId)) return;
+  physics.dragging = false;
+  physics.pointerId = null;
+
+  const now = performance.now();
+  const recent = physics.samples.filter(s => now - s.t <= 120);
+  if (recent.length >= 2) {
+    const first = recent[0];
+    const last = recent[recent.length - 1];
+    const elapsed = Math.max(0.016, (last.t - first.t) / 1000);
+    physics.vx = Math.max(-2400, Math.min(2400, ((last.x - first.x) / elapsed) * 1.15));
+    physics.vy = Math.max(-2400, Math.min(2400, ((last.y - first.y) / elapsed) * 1.15));
+    if (Math.hypot(physics.vx, physics.vy) > 380) {
+      physics.scaleX = 0.84;
+      physics.scaleY = 1.18;
+      triggerBubble(t("bubbleThrow"), 900);
+    }
+  }
+}
+
+mascotEl.addEventListener("pointerup", releaseMascot);
+mascotEl.addEventListener("pointercancel", releaseMascot);
+
+window.addEventListener("resize", () => {
+  computeHomePosition();
+  clampPhysicsBounds();
+});
+
+document.getElementById("summonHeroBtn").addEventListener("click", () => {
+  state.mascotVisible = true;
+  mascotEl.classList.remove("hidden-mascot");
+  computeHomePosition();
+  physics.x = physics.homeX;
+  physics.y = physics.homeY;
+  physics.vx = 0;
+  physics.vy = -420;
+  physics.actionMode = "idle";
+  triggerBubble(t("bubbleHere"), 1100);
+  updateMascotVisibilityUI();
+  saveState();
+});
+
+document.getElementById("toggleHeroBtn").addEventListener("click", () => {
+  state.mascotVisible = !state.mascotVisible;
+  updateMascotVisibilityUI();
+  saveState();
+});
+
+function updateMascotVisibilityUI() {
+  mascotEl.classList.toggle("hidden-mascot", !state.mascotVisible);
+  shadowEl.style.display = state.mascotVisible ? "block" : "none";
+  document.getElementById("toggleHeroBtn").textContent = state.mascotVisible ? t("hideBtn") : t("showBtn");
+}
+
+/* Localization */
+function applyLanguage() {
+  document.documentElement.lang = state.lang;
+  document.getElementById("brandSub").textContent = t("brandSub");
+  document.getElementById("searchInput").placeholder = t("searchPlaceholder");
+  document.getElementById("searchBtn").textContent = t("searchBtn");
+  document.getElementById("themesLabel").textContent = t("themesLabel");
+  document.getElementById("mascotHint").textContent = t("mascotHint");
+  document.getElementById("summonHeroBtn").textContent = t("summonBtn");
+  document.getElementById("sourceLabel").textContent = t("sourceLabel");
+  document.getElementById("srcAudius").textContent = t("srcAudius");
+  document.getElementById("srcArchive").textContent = t("srcArchive");
+  document.getElementById("srcAll").textContent = t("srcAll");
+  document.getElementById("newPlaylistBtn").textContent = t("newPlaylistBtn");
+  document.getElementById("settingsTitle").textContent = t("settingsTitle");
+  document.getElementById("libraryTitle").textContent = t("libraryTitle");
+  document.getElementById("libraryDesc").textContent = t("libraryDesc");
+  document.getElementById("exportBtn").textContent = t("exportBtn");
+  document.getElementById("importBtn").textContent = t("importBtn");
+  document.getElementById("hotkeysTitle").textContent = t("hotkeysTitle");
+  document.getElementById("hkPlayLabel").textContent = t("hkPlay");
+  document.getElementById("hkNextLabel").textContent = t("hkNext");
+  document.getElementById("hkPrevLabel").textContent = t("hkPrev");
+  document.getElementById("hkCloseLabel").textContent = t("hkClose");
+  document.getElementById("playlistModalTitle").textContent = t("playlistModalTitle");
+
+  document.querySelector("#tabDiscover .nav-label").textContent = t("tabDiscover");
+  document.querySelector("#tabFavorites .nav-label").textContent = t("tabFavorites");
+  document.querySelector("#tabPlaylists .nav-label").textContent = t("tabPlaylists");
+  document.querySelector("#tabHistory .nav-label").textContent = t("tabHistory");
+
+  if (!state.currentTrack) {
+    document.getElementById("nowTitle").textContent = t("selectTrack");
+  }
+
+  document.querySelectorAll(".lang-btn").forEach(b => {
+    b.classList.toggle("active", b.dataset.lang === state.lang);
+  });
+
+  updateMascotVisibilityUI();
+  buildSquadLineup();
+  buildHeroButtons();
+  setHero(state.hero);
+  renderCurrentView();
+}
+
+document.querySelectorAll(".lang-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    state.lang = btn.dataset.lang;
+    saveState();
+    applyLanguage();
+  });
+});
+
+/* Free Zero-Key Music Sources: Audius + Internet Archive */
+async function resolveAudiusNode() {
+  for (const node of AUDIUS_NODES) {
+    try {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 3200);
+      const res = await fetch(`${node}/v1/tracks/trending?limit=1&app_name=HeroBeats`, { signal: ctrl.signal });
+      clearTimeout(timer);
+      if (res.ok) {
+        activeAudiusNode = node;
+        return node;
+      }
+    } catch (_) {}
+  }
+  return activeAudiusNode;
+}
+
+function normalizeAudiusTrack(item) {
+  const id = String(item.id || "");
+  if (!id) return null;
+  const artwork = item.artwork
+    ? (item.artwork["480x480"] || item.artwork["1000x1000"] || item.artwork["150x150"] || "")
+    : "";
+  return {
+    id: `audius_${id}`,
+    rawId: id,
+    title: item.title || "Untitled",
+    artist: (item.user && (item.user.name || item.user.handle)) || "Audius Artist",
+    artwork,
+    source: "audius",
+    streamUrl: `${activeAudiusNode}/v1/tracks/${encodeURIComponent(id)}/stream?app_name=HeroBeats`,
+    duration: Number(item.duration || 0)
+  };
+}
+
+async function fetchAudiusTracks(query = "") {
+  const base = await resolveAudiusNode();
+  const url = query
+    ? `${base}/v1/tracks/search?query=${encodeURIComponent(query)}&limit=18&app_name=HeroBeats`
+    : `${base}/v1/tracks/trending?limit=18&app_name=HeroBeats`;
+  const res = await fetch(url);
+  if (!res.ok) throw new Error("Audius request failed");
+  const json = await res.json();
+  const list = Array.isArray(json.data) ? json.data : [];
+  return list.map(normalizeAudiusTrack).filter(Boolean);
+}
+
+async function fetchArchiveTracks(query = "") {
+  const qTerm = query ? `(${query}) AND mediatype:audio AND format:MP3` : `(electronic OR ambient OR synthwave OR instrumental) AND mediatype:audio AND format:MP3`;
+  const searchUrl = `https://archive.org/advancedsearch.php?q=${encodeURIComponent(qTerm)}&fl[]=identifier,title,creator&rows=12&page=1&output=json`;
+  const res = await fetch(searchUrl);
+  if (!res.ok) throw new Error("Archive search failed");
+  const data = await res.json();
+  const docs = (data.response && Array.isArray(data.response.docs)) ? data.response.docs : [];
+
+  const tracks = [];
+  for (const doc of docs.slice(0, 8)) {
+    const id = doc.identifier;
+    if (!id) continue;
+    try {
+      const metaRes = await fetch(`https://archive.org/metadata/${encodeURIComponent(id)}/files`);
+      if (!metaRes.ok) continue;
+      const metaJson = await metaRes.json();
+      const files = Array.isArray(metaJson.result) ? metaJson.result : [];
+      const mp3 = files.find(f => typeof f.name === "string" && f.name.toLowerCase().endsWith(".mp3") && !f.name.includes("_64kb"));
+      if (!mp3) continue;
+      tracks.push({
+        id: `archive_${id}_${mp3.name}`,
+        title: mp3.title || doc.title || mp3.name.replace(/\.mp3$/i, ""),
+        artist: doc.creator || "Internet Archive",
+        artwork: `https://archive.org/services/img/${encodeURIComponent(id)}`,
+        source: "archive",
+        streamUrl: `https://archive.org/download/${encodeURIComponent(id)}/${encodeURIComponent(mp3.name)}`,
+        duration: Number(mp3.length || 0)
+      });
+      if (tracks.length >= 10) break;
+    } catch (_) {}
+  }
+  return tracks;
+}
+
+async function loadMusic(query = "") {
+  const subEl = document.getElementById("sectionSub");
+  const titleEl = document.getElementById("sectionTitle");
+  titleEl.textContent = query ? `${t("searchHeading")}: "${query}"` : t("trendingHeading");
+  subEl.textContent = t("loadingStatus");
+
+  let results = [];
+  try {
+    if (state.source === "audius") {
+      results = await fetchAudiusTracks(query);
+    } else if (state.source === "archive") {
+      results = await fetchArchiveTracks(query);
+    } else {
+      const [aList, iList] = await Promise.allSettled([
+        fetchAudiusTracks(query),
+        fetchArchiveTracks(query)
+      ]);
+      const a = aList.status === "fulfilled" ? aList.value : [];
+      const i = iList.status === "fulfilled" ? iList.value : [];
+      const maxLen = Math.max(a.length, i.length);
+      for (let idx = 0; idx < maxLen; idx++) {
+        if (a[idx]) results.push(a[idx]);
+        if (i[idx]) results.push(i[idx]);
+      }
+    }
+  } catch (_) {}
+
+  if (!results.length && state.source !== "archive") {
+    try {
+      results = await fetchArchiveTracks(query);
+    } catch (_) {}
+  }
+
+  state.tracks = results;
+  subEl.textContent = t("readyStatus");
+  if (state.tab === "discover") {
+    renderTracks(state.tracks);
+  }
+}
+
+/* Playback & Hero Action Integration */
+function playTrackAtIndex(list, idx, triggerHero = true) {
+  if (!Array.isArray(list) || !list.length) return;
+  const safeIdx = ((idx % list.length) + list.length) % list.length;
+  const track = list[safeIdx];
+  state.currentIndex = safeIdx;
+  state.currentTrack = track;
+
+  document.getElementById("nowTitle").textContent = track.title;
+  document.getElementById("nowArtist").textContent = track.artist;
+  const nowThumb = document.getElementById("nowThumb");
+  nowThumb.src = track.artwork || "";
+  nowThumb.onerror = () => {
+    nowThumb.src = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23111827'/%3E%3Ccircle cx='32' cy='32' r='12' fill='%23f5c518'/%3E%3C/svg%3E";
+  };
+
+  updateFavButtonsUI();
+  pushHistory(track);
+  renderTracks(state.tracks);
+
+  const startAudio = () => {
+    audioEl.src = track.streamUrl;
+    audioEl.play().catch(() => {});
+  };
+
+  if (triggerHero) {
+    executeHeroActionAndReturn(t("bubblePlay"), startAudio);
+  } else {
+    startAudio();
+  }
+}
+
+function togglePlayPause() {
+  if (!state.currentTrack) {
+    if (state.tracks.length) {
+      playTrackAtIndex(state.tracks, 0, true);
+    }
+    return;
+  }
+  if (audioEl.paused) {
+    executeHeroActionAndReturn(t("bubblePlay"), () => {
+      audioEl.play().catch(() => {});
+    });
+  } else {
+    executeHeroActionAndReturn(t("bubblePause"), () => {
+      audioEl.pause();
+    });
+  }
+}
+
+function nextTrack() {
+  const list = state.tracks.length ? state.tracks : state.history;
+  if (!list.length) return;
+  if (state.shuffle) {
+    const rand = Math.floor(Math.random() * list.length);
+    playTrackAtIndex(list, rand, true);
+  } else {
+    playTrackAtIndex(list, state.currentIndex + 1, true);
+  }
+}
+
+function prevTrack() {
+  const list = state.tracks.length ? state.tracks : state.history;
+  if (!list.length) return;
+  playTrackAtIndex(list, state.currentIndex - 1, true);
+}
+
+audioEl.addEventListener("play", () => {
+  document.getElementById("playIcon").style.display = "none";
+  document.getElementById("pauseIcon").style.display = "block";
+  renderTracks(state.tracks);
+});
+
+audioEl.addEventListener("pause", () => {
+  document.getElementById("playIcon").style.display = "block";
+  document.getElementById("pauseIcon").style.display = "none";
+  renderTracks(state.tracks);
+});
+
+audioEl.addEventListener("ended", () => {
+  if (state.repeat) {
+    audioEl.currentTime = 0;
+    audioEl.play().catch(() => {});
+  } else {
+    nextTrack();
+  }
+});
+
+audioEl.addEventListener("error", () => {
+  if (!audioEl.src) return;
+  showToast(t("toastSkipErr"));
+  const list = state.tracks.length ? state.tracks : state.history;
+  if (list.length > 1) {
+    setTimeout(() => playTrackAtIndex(list, state.currentIndex + 1, false), 350);
+  }
+});
+
+function formatTime(sec) {
+  if (!Number.isFinite(sec) || sec <= 0) return "0:00";
+  const m = Math.floor(sec / 60);
+  const s = Math.floor(sec % 60);
+  return `${m}:${s < 10 ? "0" : ""}${s}`;
+}
+
+audioEl.addEventListener("timeupdate", () => {
+  const cur = audioEl.currentTime || 0;
+  const dur = audioEl.duration || 0;
+  document.getElementById("curTime").textContent = formatTime(cur);
+  document.getElementById("durTime").textContent = formatTime(dur);
+  if (dur > 0) {
+    document.getElementById("seekSlider").value = String((cur / dur) * 100);
+  }
+});
+
+document.getElementById("seekSlider").addEventListener("input", (e) => {
+  const dur = audioEl.duration || 0;
+  if (dur > 0) {
+    audioEl.currentTime = (Number(e.target.value) / 100) * dur;
+  }
+});
+
+document.getElementById("volSlider").addEventListener("input", (e) => {
+  const v = Number(e.target.value);
+  audioEl.volume = v;
+  audioEl.muted = v === 0;
+  updateMuteUI();
+});
+
+document.getElementById("muteBtn").addEventListener("click", () => {
+  audioEl.muted = !audioEl.muted;
+  updateMuteUI();
+});
+
+function updateMuteUI() {
+  const muted = audioEl.muted || audioEl.volume === 0;
+  document.getElementById("volHighIcon").style.display = muted ? "none" : "block";
+  document.getElementById("volMuteIcon").style.display = muted ? "block" : "none";
+}
+
+document.getElementById("playPauseBtn").addEventListener("click", togglePlayPause);
+document.getElementById("nextBtn").addEventListener("click", nextTrack);
+document.getElementById("prevBtn").addEventListener("click", prevTrack);
+
+document.getElementById("shuffleBtn").addEventListener("click", function () {
+  state.shuffle = !state.shuffle;
+  this.classList.toggle("active", state.shuffle);
+});
+
+document.getElementById("repeatBtn").addEventListener("click", function () {
+  state.repeat = !state.repeat;
+  this.classList.toggle("active", state.repeat);
+});
+
+/* Favorites, Playlists, History */
+function isFavorite(id) {
+  return state.favorites.some(item => item.id === id);
+}
+
+function toggleFavorite(track) {
+  if (!track) return;
+  const idx = state.favorites.findIndex(item => item.id === track.id);
+  if (idx >= 0) {
+    state.favorites.splice(idx, 1);
+    showToast(t("toastFavRemoved"));
+  } else {
+    state.favorites.unshift(track);
+    showToast(t("toastFavAdded"));
+  }
+  updateCounters();
+  updateFavButtonsUI();
+  saveState();
+  if (state.tab === "favorites") renderTracks(state.favorites);
+}
+
+function updateFavButtonsUI() {
+  const btn = document.getElementById("nowFavBtn");
+  const active = state.currentTrack && isFavorite(state.currentTrack.id);
+  btn.classList.toggle("active", Boolean(active));
+}
+
+function pushHistory(track) {
+  state.history = [track, ...state.history.filter(h => h.id !== track.id)].slice(0, 60);
+  saveState();
+  if (state.tab === "history") renderTracks(state.history);
+}
+
+function updateCounters() {
+  document.getElementById("favCount").textContent = String(state.favorites.length);
+  document.getElementById("plCount").textContent = String(state.playlists.length);
+}
+
+function renderTracks(list, emptyMsg = t("noResults")) {
+  const tracksGrid = document.getElementById("tracksGrid");
+  const playlistsGrid = document.getElementById("playlistsGrid");
+  tracksGrid.style.display = "grid";
+  playlistsGrid.style.display = "none";
+
+  if (!Array.isArray(list) || !list.length) {
+    tracksGrid.innerHTML = `<div class="empty-state">${escapeHtml(emptyMsg)}</div>`;
+    return;
+  }
+
+  tracksGrid.innerHTML = list.map((tr, i) => {
+    const isPlayingNow = state.currentTrack && state.currentTrack.id === tr.id && !audioEl.paused;
+    const isSelected = state.currentTrack && state.currentTrack.id === tr.id;
+    const fav = isFavorite(tr.id);
+    const srcBadge = tr.source === "archive" ? "ARCHIVE" : "AUDIUS";
+
+    return `
+      <article class="track-card ${isSelected ? "playing" : ""}" data-idx="${i}">
+        <div class="cover-wrap ${tr.artwork ? "" : "is-fallback"}">
+          ${tr.artwork ? `<img src="${escapeHtml(tr.artwork)}" alt="${escapeHtml(tr.title)}" loading="lazy" onerror="this.parentElement.classList.add('is-fallback')" />` : ""}
+          <div class="cover-fallback">
+            <span class="cover-fallback-badge">${srcBadge}</span>
+            <div class="cover-fallback-title">${escapeHtml(tr.title)}</div>
+          </div>
+          <button type="button" class="card-play-btn" data-play-idx="${i}" aria-label="Play">
+            ${isPlayingNow
+              ? `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>`
+              : `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>`
+            }
+          </button>
+        </div>
+        <div class="track-title" title="${escapeHtml(tr.title)}">${escapeHtml(tr.title)}</div>
+        <div class="track-artist" title="${escapeHtml(tr.artist)}">${escapeHtml(tr.artist)}</div>
+        <div class="track-meta">
+          <span class="source-tag">${srcBadge}</span>
+          <div class="card-actions">
+            <button type="button" class="mini-btn ${fav ? "active" : ""}" data-fav-idx="${i}">♥</button>
+            <button type="button" class="mini-btn" data-pl-idx="${i}">+ ${t("tabPlaylists")}</button>
+          </div>
+        </div>
+      </article>
+    `;
+  }).join("");
+
+  tracksGrid.querySelectorAll(".track-card").forEach(card => {
+    const idx = Number(card.dataset.idx);
+    card.addEventListener("click", (e) => {
+      if (e.target.closest("[data-fav-idx]") || e.target.closest("[data-pl-idx]")) return;
+      if (state.currentTrack && state.currentTrack.id === list[idx].id) {
+        togglePlayPause();
+      } else {
+        playTrackAtIndex(list, idx, true);
+      }
+    });
+  });
+
+  tracksGrid.querySelectorAll("[data-fav-idx]").forEach(btn => {
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      toggleFavorite(list[Number(btn.dataset.favIdx)]);
+    });
+  });
+
+  tracksGrid.querySelectorAll("[data-pl-idx]").forEach(btn => {
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      openAddToPlaylistModal(list[Number(btn.dataset.plIdx)]);
+    });
+  });
+}
+
+function renderPlaylistsView() {
+  const tracksGrid = document.getElementById("tracksGrid");
+  const playlistsGrid = document.getElementById("playlistsGrid");
+  tracksGrid.style.display = "none";
+  playlistsGrid.style.display = "grid";
+
+  if (state.activePlaylistId) {
+    const pl = state.playlists.find(p => p.id === state.activePlaylistId);
+    if (pl) {
+      document.getElementById("sectionTitle").textContent = pl.name;
+      tracksGrid.style.display = "grid";
+      playlistsGrid.style.display = "none";
+      renderTracks(pl.tracks || [], t("noResults"));
+      return;
+    }
+    state.activePlaylistId = null;
+  }
+
+  if (!state.playlists.length) {
+    playlistsGrid.innerHTML = `<div class="empty-state">${escapeHtml(t("emptyPlaylists"))}</div>`;
+    return;
+  }
+
+  playlistsGrid.innerHTML = state.playlists.map(pl => `
+    <div class="playlist-card">
+      <div style="font-size:16px;font-weight:800;">${escapeHtml(pl.name)}</div>
+      <div style="font-size:12px;color:var(--text-muted);">${(pl.tracks || []).length} ${escapeHtml(t("tracksSuffix"))}</div>
+      <div style="display:flex;gap:8px;margin-top:auto;">
+        <button type="button" class="btn-primary" style="height:34px;padding:0 14px;font-size:12px;" data-open-pl="${escapeHtml(pl.id)}">${escapeHtml(t("openBtn"))}</button>
+        <button type="button" class="ghost-btn" data-del-pl="${escapeHtml(pl.id)}">${escapeHtml(t("deleteBtn"))}</button>
+      </div>
+    </div>
+  `).join("");
+
+  playlistsGrid.querySelectorAll("[data-open-pl]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.activePlaylistId = btn.dataset.openPl;
+      renderPlaylistsView();
+    });
+  });
+
+  playlistsGrid.querySelectorAll("[data-del-pl]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.playlists = state.playlists.filter(p => p.id !== btn.dataset.delPl);
+      updateCounters();
+      saveState();
+      showToast(t("toastPlDeleted"));
+      renderPlaylistsView();
+    });
+  });
+}
+
+function renderCurrentView() {
+  const titleEl = document.getElementById("sectionTitle");
+  const subEl = document.getElementById("sectionSub");
+  const newPlBtn = document.getElementById("newPlaylistBtn");
+
+  document.querySelectorAll(".nav-pill").forEach(p => {
+    p.classList.toggle("active", p.dataset.tab === state.tab);
+  });
+
+  newPlBtn.style.display = state.tab === "playlists" ? "inline-flex" : "none";
+
+  if (state.tab === "discover") {
+    titleEl.textContent = t("trendingHeading");
+    subEl.textContent = t("readyStatus");
+    renderTracks(state.tracks);
+  } else if (state.tab === "favorites") {
+    titleEl.textContent = t("tabFavorites");
+    subEl.textContent = `${state.favorites.length} ${t("tracksSuffix")}`;
+    renderTracks(state.favorites, t("emptyFavs"));
+  } else if (state.tab === "history") {
+    titleEl.textContent = t("tabHistory");
+    subEl.textContent = `${state.history.length} ${t("tracksSuffix")}`;
+    renderTracks(state.history, t("emptyHistory"));
+  } else if (state.tab === "playlists") {
+    titleEl.textContent = t("tabPlaylists");
+    subEl.textContent = `${state.playlists.length}`;
+    renderPlaylistsView();
+  }
+}
+
+document.querySelectorAll(".nav-pill").forEach(pill => {
+  pill.addEventListener("click", () => {
+    state.tab = pill.dataset.tab;
+    state.activePlaylistId = null;
+    renderCurrentView();
+  });
+});
+
+document.querySelectorAll(".source-pill").forEach(pill => {
+  pill.addEventListener("click", () => {
+    state.source = pill.dataset.source;
+    document.querySelectorAll(".source-pill").forEach(p => p.classList.toggle("active", p.dataset.source === state.source));
+    saveState();
+    state.tab = "discover";
+    renderCurrentView();
+    loadMusic(document.getElementById("searchInput").value.trim());
+  });
+});
+
+function buildChips() {
+  const row = document.getElementById("chipsRow");
+  row.innerHTML = QUICK_CHIPS.map((c, idx) => `
+    <button type="button" class="chip-btn ${idx === 0 ? "active" : ""}" data-q="${escapeHtml(c.query)}">${escapeHtml(c.label)}</button>
+  `).join("");
+
+  row.querySelectorAll(".chip-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      row.querySelectorAll(".chip-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById("searchInput").value = btn.dataset.q;
+      state.tab = "discover";
+      renderCurrentView();
+      loadMusic(btn.dataset.q);
+    });
+  });
+}
+
+document.getElementById("searchForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const q = document.getElementById("searchInput").value.trim();
+  state.tab = "discover";
+  renderCurrentView();
+  loadMusic(q);
+});
+
+/* Modals & Library Export/Import */
+const settingsModal = document.getElementById("settingsModal");
+const playlistModal = document.getElementById("playlistModal");
+
+document.getElementById("openSettingsBtn").addEventListener("click", () => settingsModal.classList.add("open"));
+document.getElementById("closeSettingsBtn").addEventListener("click", () => settingsModal.classList.remove("open"));
+document.getElementById("closePlaylistModalBtn").addEventListener("click", () => playlistModal.classList.remove("open"));
+
+[settingsModal, playlistModal].forEach(modal => {
+  modal.addEventListener("click", (e) => {
+    if (e.target === modal) modal.classList.remove("open");
+  });
+});
+
+function openCreatePlaylistModal() {
+  const body = document.getElementById("playlistModalBody");
+  body.innerHTML = `
+    <form id="createPlForm" style="display:flex;gap:8px;">
+      <input type="text" class="search-input" id="plNameInput" placeholder="${escapeHtml(t("playlistPlaceholder"))}" required />
+      <button type="submit" class="btn-primary">${escapeHtml(t("newPlaylistBtn"))}</button>
+    </form>
+  `;
+  playlistModal.classList.add("open");
+  document.getElementById("createPlForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const name = document.getElementById("plNameInput").value.trim();
+    if (!name) return;
+    state.playlists.unshift({ id: "pl_" + Date.now(), name, tracks: [] });
+    updateCounters();
+    saveState();
+    playlistModal.classList.remove("open");
+    showToast(t("toastPlCreated"));
+    if (state.tab === "playlists") renderPlaylistsView();
+  });
+}
+
+function openAddToPlaylistModal(track) {
+  const body = document.getElementById("playlistModalBody");
+  const listHtml = state.playlists.length
+    ? state.playlists.map(pl => `
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 12px;border-radius:12px;background:rgba(255,255,255,0.04);">
+          <span style="font-weight:700;font-size:13px;">${escapeHtml(pl.name)} (${(pl.tracks || []).length})</span>
+          <button type="button" class="btn-primary" style="height:32px;padding:0 12px;font-size:12px;" data-add-pl="${escapeHtml(pl.id)}">+ ${escapeHtml(t("tabPlaylists"))}</button>
+        </div>
+      `).join("")
+    : `<p style="font-size:13px;color:var(--text-muted);">${escapeHtml(t("emptyPlaylists"))}</p>`;
+
+  body.innerHTML = `
+    <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px;">${listHtml}</div>
+    <form id="quickPlForm" style="display:flex;gap:8px;">
+      <input type="text" class="search-input" id="quickPlName" placeholder="${escapeHtml(t("playlistPlaceholder"))}" required />
+      <button type="submit" class="btn-primary">${escapeHtml(t("newPlaylistBtn"))}</button>
+    </form>
+  `;
+  playlistModal.classList.add("open");
+
+  body.querySelectorAll("[data-add-pl]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const pl = state.playlists.find(p => p.id === btn.dataset.addPl);
+      if (!pl) return;
+      if (!pl.tracks.some(item => item.id === track.id)) {
+        pl.tracks.push(track);
+      }
+      updateCounters();
+      saveState();
+      playlistModal.classList.remove("open");
+      showToast(t("toastPlAdded"));
+      if (state.tab === "playlists") renderPlaylistsView();
+    });
+  });
+
+  document.getElementById("quickPlForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const name = document.getElementById("quickPlName").value.trim();
+    if (!name) return;
+    const newPl = { id: "pl_" + Date.now(), name, tracks: [track] };
+    state.playlists.unshift(newPl);
+    updateCounters();
+    saveState();
+    playlistModal.classList.remove("open");
+    showToast(t("toastPlAdded"));
+    if (state.tab === "playlists") renderPlaylistsView();
+  });
+}
+
+document.getElementById("newPlaylistBtn").addEventListener("click", openCreatePlaylistModal);
+
+document.getElementById("exportBtn").addEventListener("click", () => {
+  const payload = JSON.stringify({
+    favorites: state.favorites,
+    playlists: state.playlists,
+    history: state.history
+  }, null, 2);
+  const blob = new Blob([payload], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "herobeats-library.json";
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast(t("toastExported"));
+});
+
+const importFileInput = document.getElementById("importFileInput");
+document.getElementById("importBtn").addEventListener("click", () => importFileInput.click());
+importFileInput.addEventListener("change", async (e) => {
+  const file = e.target.files && e.target.files[0];
+  if (!file) return;
+  try {
+    const parsed = JSON.parse(await file.text());
+    if (Array.isArray(parsed.favorites)) state.favorites = parsed.favorites;
+    if (Array.isArray(parsed.playlists)) state.playlists = parsed.playlists;
+    if (Array.isArray(parsed.history)) state.history = parsed.history;
+    updateCounters();
+    saveState();
+    renderCurrentView();
+    showToast(t("toastImported"));
+  } catch (_) {
+    showToast(t("toastImportErr"));
+  }
+  importFileInput.value = "";
+});
+
+document.addEventListener("keydown", (e) => {
+  const tag = (e.target && e.target.tagName || "").toLowerCase();
+  if (tag === "input" || tag === "textarea") return;
+  if (e.code === "Space") {
+    e.preventDefault();
+    togglePlayPause();
+  } else if (e.key === "ArrowRight") {
+    nextTrack();
+  } else if (e.key === "ArrowLeft") {
+    prevTrack();
+  } else if (e.key === "Escape") {
+    settingsModal.classList.remove("open");
+    playlistModal.classList.remove("open");
+  }
+});
+
+/* Boot */
+updateCounters();
+buildChips();
+applyLanguage();
+computeHomePosition();
+physics.x = physics.homeX;
+physics.y = physics.homeY;
+requestAnimationFrame(stepPhysics);
+loadMusic("");
+</script>
+</body>
+</html>
